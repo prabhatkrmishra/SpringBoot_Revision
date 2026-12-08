@@ -1,0 +1,23 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: spring-demo-mysql
+    environment:
+      MYSQL_DATABASE: spring_demo
+      MYSQL_USER: demo
+      MYSQL_PASSWORD: demo
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      # Host 3307 avoids clashing with a local MySQL on the default 3306.
+      - "3307:3306"
+    volumes:
+      - spring-demo-mysql-data:/var/lib/mysql
+    # "docker compose up -d --wait" uses this check to block until MySQL is ready.
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "demo", "-pdemo"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  spring-demo-mysql-data:

@@ -1,0 +1,24 @@
+spring:
+  application:
+    name: demo
+  datasource:
+    # Runtime database: MySQL 8.4 from compose.yaml (host port 3307).
+    # Override any value with DB_URL, DB_USERNAME, or DB_PASSWORD.
+    url: ${DB_URL:jdbc:mysql://localhost:3307/spring_demo?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+    username: ${DB_USERNAME:demo}
+    password: ${DB_PASSWORD:demo}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      # Demo only: let Hibernate update the schema. Use migrations in production.
+      ddl-auto: update
+    # Controllers map entities to DTOs after the transaction closes, so
+    # repositories must fetch every association the response needs.
+    open-in-view: false
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+server:
+  port: 8080

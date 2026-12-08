@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Demo Blog — a small blog powered by the Spring Boot JSON API.">
+    <title>Demo Blog</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="/js/app.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+
+<header class="site-header">
+    <nav class="navbar" aria-label="Main navigation">
+        <a class="brand" href="index.html">
+            <span class="brand-mark" aria-hidden="true">D</span>
+            <span>Demo Blog</span>
+        </a>
+
+        <div class="navbar__links">
+            <span class="nav-user" id="nav-user" hidden>
+                <span class="avatar avatar--sm" id="nav-avatar" aria-hidden="true">U</span>
+                <span class="nav-username" id="nav-username"></span>
+            </span>
+            <button class="btn btn-ghost btn-sm" id="logout-button" type="button" hidden>Log out</button>
+        </div>
+    </nav>
+</header>
+
+<main class="page container" id="main-content">
+
+    <!-- ==================================================================
+         Authentication panel: sign in or create an account.
+         ================================================================== -->
+    <section class="auth-wrapper" id="auth-panel" aria-labelledby="auth-title">
+        <div class="card auth-card">
+            <div class="auth-card__header">
+                <p class="eyebrow">Demo Blog</p>
+                <h1 id="auth-title">Welcome</h1>
+                <p>Sign in to write posts and join the conversation.</p>
+            </div>
+
+            <div class="auth-toggle" role="group" aria-label="Choose sign in or registration">
+                <button class="auth-toggle__button is-active" id="show-login" type="button"
+                        aria-pressed="true" aria-controls="login-form">Sign in</button>
+                <button class="auth-toggle__button" id="show-register" type="button"
+                        aria-pressed="false" aria-controls="register-form">Create account</button>
+            </div>
+
+            <p class="alert alert-error" id="auth-message" role="alert" hidden></p>
+
+            <form class="form" id="login-form" aria-labelledby="auth-title">
+                <div class="field">
+                    <label class="label" for="login-username">Username</label>
+                    <input class="input" type="text" id="login-username" name="username"
+                           autocomplete="username" required autofocus>
+                </div>
+
+                <div class="field">
+                    <label class="label" for="login-password">Password</label>
+                    <div class="password-field">
+                        <input class="input" type="password" id="login-password" name="password"
+                               autocomplete="current-password" required>
+                        <button class="btn btn-ghost btn-sm password-toggle" type="button"
+                                data-toggle-password="login-password" aria-controls="login-password"
+                                aria-pressed="false" aria-label="Show password">Show</button>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary btn-block" id="login-submit" type="submit">Sign in</button>
+            </form>
+
+            <form class="form" id="register-form" aria-labelledby="auth-title" hidden>
+                <div class="field">
+                    <label class="label" for="register-username">Username</label>
+                    <input class="input" type="text" id="register-username" name="username"
+                           autocomplete="username" minlength="3" maxlength="50"
+                           pattern="[A-Za-z0-9_]+" required>
+                    <p class="field-hint">3–50 letters, numbers, or underscores.</p>
+                </div>
+
+                <div class="field">
+                    <label class="label" for="register-email">Email</label>
+                    <input class="input" type="email" id="register-email" name="email"
+                           autocomplete="email" maxlength="120" required>
+                </div>
+
+                <div class="field">
+                    <label class="label" for="register-fullname">Full name</label>
+                    <input class="input" type="text" id="register-fullname" name="fullName"
+                           autocomplete="name" maxlength="100" required>
+                </div>
+
+                <div class="field">
+                    <label class="label" for="register-password">Password</label>
+                    <div class="password-field">
+                        <input class="input" type="password" id="register-password" name="password"
+                               autocomplete="new-password" minlength="8" maxlength="72" required>
+                        <button class="btn btn-ghost btn-sm password-toggle" type="button"
+                                data-toggle-password="register-password" aria-controls="register-password"
+                                aria-pressed="false" aria-label="Show password">Show</button>
+                    </div>
+                    <p class="field-hint">At least 8 characters.</p>
+                </div>
+
+                <button class="btn btn-primary btn-block" id="register-submit" type="submit">Create account</button>
+            </form>
+
+            <p class="auth-note">Demo credentials: <code>demo</code> / <code>password</code>.</p>
+        </div>
+    </section>
+
+    <!-- ==================================================================
+         Signed-in application.
+         ================================================================== -->
+    <div id="app-panel" hidden>
+        <div class="app-layout">
+
+            <div class="app-main">
+                <!-- Feed ---------------------------------------------------- -->
+                <section class="feed-section" id="feed-section" aria-labelledby="feed-title">
+                    <div class="page-head">
+                        <div>
+                            <p class="eyebrow">Community feed</p>
+                            <h1 class="page-title" id="feed-title">Latest posts</h1>
+                            <p class="page-subtitle" id="feed-subtitle">Fresh writing and updates from the community.</p>
+                        </div>
+                    </div>
+
+                    <form class="filter-bar" id="filter-form" role="search">
+                        <label class="sr-only" for="tag-filter">Filter posts by tag</label>
+                        <input class="input" type="search" id="tag-filter" name="tag"
+                               placeholder="Filter by tag, e.g. spring" autocomplete="off">
+                        <button class="btn btn-ghost" type="submit">Filter</button>
+                        <button class="btn btn-ghost" id="clear-filter" type="button" hidden>Clear</button>
+                    </form>
+
+                    <p class="feed-status" id="feed-status" role="status" aria-live="polite"></p>
+
+                    <div class="post-list" id="post-list"></div>
+
+                    <div class="empty-state" id="feed-empty" hidden>
+                        <p class="empty-state__icon" aria-hidden="true">&#9998;</p>
+                        <h2 id="feed-empty-title">No posts yet</h2>
+                        <p id="feed-empty-text">The blog is quiet for now. Write the first post.</p>
+                    </div>
+                </section>
+
+                <!-- Post detail -------------------------------------------- -->
+                <section class="card post-detail" id="detail-panel" aria-labelledby="detail-title" hidden>
+                    <div class="detail-toolbar">
+                        <button class="back-link" id="detail-back" type="button">
+                            <span aria-hidden="true">&larr;</span> Back to feed
+                        </button>
+
+                        <div class="detail-actions" id="detail-actions" hidden>
+                            <button class="btn btn-ghost btn-sm" id="edit-post-button" type="button">Edit post</button>
+                            <button class="btn btn-danger btn-sm" id="delete-post-button" type="button">Delete post</button>
+                        </div>
+                    </div>
+
+                    <p class="feed-status" id="detail-status" role="status" aria-live="polite"></p>
+
+                    <article id="post-view">
+                        <header class="post-detail__header">
+                            <p class="eyebrow">Post</p>
+                            <h1 class="post-detail__title" id="detail-title" tabindex="-1"></h1>
+                            <p class="post-meta" id="detail-meta"></p>
+                        </header>
+
+                        <div class="post-content" id="detail-content"></div>
+                        <div class="tag-list post-detail__tags" id="detail-tags"></div>
+                    </article>
+
+                    <form class="form edit-form" id="edit-post-form" hidden>
+                        <p class="alert alert-error" id="edit-post-error" role="alert" hidden></p>
+
+                        <div class="field">
+                            <label class="label" for="edit-title">Title</label>
+                            <input class="input" type="text" id="edit-title" name="title" maxlength="150" required>
+                        </div>
+
+                        <div class="field">
+                            <label class="label" for="edit-content">Content</label>
+                            <textarea class="textarea" id="edit-content" name="content" rows="12"
+                                      maxlength="10000" required></textarea>
+                            <p class="field-hint">Line breaks are preserved.</p>
+                        </div>
+
+                        <div class="field">
+                            <label class="label" for="edit-tags">Tags <span class="label-hint">(optional)</span></label>
+                            <input class="input" type="text" id="edit-tags" name="tags" maxlength="200"
+                                   placeholder="spring, java, security">
+                            <p class="field-hint">Separate tags with commas.</p>
+                        </div>
+
+                        <div class="form-actions">
+                            <button class="btn btn-primary" id="edit-submit" type="submit">Save changes</button>
+                            <button class="btn btn-ghost" id="cancel-edit" type="button">Cancel</button>
+                        </div>
+                    </form>
+
+                    <!-- Comments ------------------------------------------- -->
+                    <section class="comments" id="comments-section" aria-labelledby="comments-title">
+                        <div class="section-heading">
+                            <h2 id="comments-title">Comments</h2>
+                            <span class="count-badge" id="comment-count">0</span>
+                        </div>
+
+                        <p class="empty-comments" id="comments-empty" hidden>
+                            No comments yet. Start the conversation.
+                        </p>
+
+                        <ul class="comment-list" id="comment-list"></ul>
+
+                        <div class="card comment-form-card">
+                            <h3 class="comment-form-card__title">Leave a comment</h3>
+                            <p class="alert alert-error" id="comment-error" role="alert" hidden></p>
+
+                            <form class="form" id="comment-form">
+                                <div class="field">
+                                    <label class="label" for="comment-content">Your comment</label>
+                                    <textarea class="textarea" id="comment-content" name="content"
+                                              rows="4" maxlength="1000" required
+                                              placeholder="Share your thoughts…"></textarea>
+                                </div>
+                                <div class="form-actions">
+                                    <button class="btn btn-primary" id="comment-submit" type="submit">Post comment</button>
+                                </div>
+                            </form>
+                        </div>
+                    </section>
+                </section>
+            </div>
+
+            <!-- Sidebar ---------------------------------------------------- -->
+            <aside class="app-side" aria-label="Writing and account tools">
+                <section class="card form-card" id="create-post-section" aria-labelledby="create-post-title">
+                    <h2 class="card-title" id="create-post-title">Write a post</h2>
+
+                    <p class="alert alert-error" id="create-post-error" role="alert" hidden></p>
+
+                    <form class="form" id="create-post-form">
+                        <div class="field">
+                            <label class="label" for="post-title">Title</label>
+                            <input class="input" type="text" id="post-title" name="title"
+                                   maxlength="150" placeholder="A clear, descriptive title" required>
+                        </div>
+
+                        <div class="field">
+                            <label class="label" for="post-content">Content</label>
+                            <textarea class="textarea" id="post-content" name="content" rows="9"
+                                      maxlength="10000" placeholder="Write your post here. Line breaks are preserved."
+                                      required></textarea>
+                        </div>
+
+                        <div class="field">
+                            <label class="label" for="post-tags">Tags <span class="label-hint">(optional)</span></label>
+                            <input class="input" type="text" id="post-tags" name="tags" maxlength="200"
+                                   placeholder="spring, java, security">
+                            <p class="field-hint">Separate tags with commas.</p>
+                        </div>
+
+                        <div class="form-actions">
+                            <button class="btn btn-primary" id="create-submit" type="submit">Publish post</button>
+                        </div>
+                    </form>
+                </section>
+
+                <section class="card profile-card" aria-labelledby="profile-title">
+                    <h2 class="card-title" id="profile-title">Your profile</h2>
+
+                    <dl class="profile-facts">
+                        <div>
+                            <dt>Username</dt>
+                            <dd id="profile-username"></dd>
+                        </div>
+                        <div>
+                            <dt>Email</dt>
+                            <dd id="profile-email"></dd>
+                        </div>
+                    </dl>
+
+                    <p class="alert alert-error" id="profile-error" role="alert" hidden></p>
+                    <p class="feed-status" id="profile-status" role="status" aria-live="polite"></p>
+
+                    <form class="form" id="profile-form">
+                        <div class="field">
+                            <label class="label" for="profile-fullname">Full name</label>
+                            <input class="input" type="text" id="profile-fullname" name="fullName"
+                                   maxlength="100" required>
+                        </div>
+
+                        <div class="field">
+                            <label class="label" for="profile-bio">Bio</label>
+                            <textarea class="textarea" id="profile-bio" name="bio" rows="4"
+                                      maxlength="500" placeholder="A sentence or two about yourself"></textarea>
+                        </div>
+
+                        <div class="form-actions">
+                            <button class="btn btn-primary" id="profile-submit" type="submit">Save profile</button>
+                        </div>
+                    </form>
+                </section>
+            </aside>
+        </div>
+    </div>
+</main>
+
+<footer class="site-footer">
+    <div class="container">
+        <p>Demo Blog · Static HTML, CSS, and JavaScript on the Spring Boot JSON API.</p>
+    </div>
+</footer>
+</body>
+</html>
